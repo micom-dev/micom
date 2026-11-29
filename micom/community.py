@@ -1256,12 +1256,10 @@ class Community(cobra.Model):
                     exclude,
                 )
                 n_rxns += len(rxns)
-            logger.info(
-                "added %d constraints for %d reactions" % (len(self.taxa), n_rxns)
-            )
+            logger.info("added %d constraints for %d reactions" % (len(ids), n_rxns))
         elif strategy == "enzyme coupling":
-            logger.info("adding enzyme constraints for %d taxa" % len(self.taxa))
-            for taxon in self.taxa:
+            logger.info("adding enzyme constraints for %d models" % len(ids))
+            for taxon in ids:
                 obj = self.variables["objective_" + taxon]
                 exclude = self.constraints[f"objective_constraint_{taxon}"].variables
                 rxns = [r for r in candidates if r.community_id == taxon]

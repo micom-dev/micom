@@ -65,14 +65,39 @@ def test_community_pickling(community, tmpdir):
     "strategy", ["resource constraint", "resource coupling", "enzyme coupling"]
 )
 def test_add_coupling_constraints(community, strategy):
+    target = community.taxa[0]
+    other_taxa = community.taxa[1:]
     community.add_coupling_constraints(
-        ids=[community.taxa[0]], strategy=strategy, include_exchanges=True
+        ids=[target], strategy=strategy, include_exchanges=True
     )
-    assert any(
-        constraint.name.startswith("resource_constraint__")
-        or constraint.name.startswith("coupling_")
+    added = [
+        constraint.name
         for constraint in community.constraints
-    )
+        if constraint.name.startswith("resource_constraint__")
+        or constraint.name.startswith("coupling_")
+    ]
+    assert len(added) > 0
+    assert any(f"__{target}" in name for name in added)
+    for other in other_taxa:
+        assert not any(f"__{other}" in name for name in added)
+
+
+@pytest.mark.parametrize(
+    "strategy", ["resource constraint", "resource coupling", "enzyme coupling"]
+)
+def test_add_coupling_constraints_host(community_with_host, strategy):
+    host = community_with_host.host[0]
+    community_with_host.add_coupling_constraints(ids=[host], strategy=strategy)
+    added = [
+        constraint.name
+        for constraint in community_with_host.constraints
+        if constraint.name.startswith("resource_constraint__")
+        or constraint.name.startswith("coupling_")
+    ]
+    assert len(added) > 0
+    assert any(f"__{host}" in name for name in added)
+    for taxon in community_with_host.taxa:
+        assert not any(f"__{taxon}" in name for name in added)
 
 
 def test_microbial_abundance_validation_and_clamping(community):
